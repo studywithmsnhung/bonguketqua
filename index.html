@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>结果补语 — Bổ ngữ kết quả (到 / 见 / 完)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --primary:#8B1E28;
+    --primary-dark:#6B151F;
+    --bg-soft:#FBEAE6;
+    --bg-page:#FDF6F3;
+    --card:#FFFFFF;
+    --gold:#D9A875;
+    --text:#3A2020;
+    --text-soft:#7A5C55;
+    --correct:#3F8F5F;
+    --correct-bg:#E7F5EC;
+    --wrong:#C0392B;
+    --wrong-bg:#FBEAE6;
+    --radius:16px;
+    --shadow:0 4px 18px rgba(139,30,40,0.08);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Be Vietnam Pro', sans-serif;
+    background:var(--bg-page);
+    color:var(--text);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .zh{ font-family:'Noto Sans SC', sans-serif; }
+  .app{ max-width:760px; margin:0 auto; padding:0 0 60px; }
+
+  /* Header */
+  header.topbar{
+    background:linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color:#fff;
+    padding:28px 20px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+  }
+  .brand-badge{
+    width:56px; height:56px; min-width:56px;
+    border-radius:50%;
+    border:2px solid rgba(255,255,255,0.6);
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px; font-weight:700;
+    font-family:'Noto Sans SC', sans-serif;
+  }
+  .brand-text h1{
+    margin:0; font-family:'Quicksand', sans-serif; font-weight:700;
+    font-size:20px; letter-spacing:0.3px;
+  }
+  .brand-text p{ margin:4px 0 0; font-size:13px; opacity:0.85; }
+
+  /* Mode tabs */
+  .mode-tabs{
+    display:flex; gap:8px; padding:16px 20px 0;
+  }
+  .tab-btn{
+    flex:1; padding:12px 10px; border:none; border-radius:12px;
+    background:var(--bg-soft); color:var(--primary-dark);
+    font-family:'Quicksand', sans-serif; font-weight:700; font-size:15px;
+    cursor:pointer; transition:all .15s ease;
+  }
+  .tab-btn.active{ background:var(--primary); color:#fff; box-shadow:var(--shadow); }
+
+  main{ padding:16px 20px 0; }
+
+  .hint-box{
+    background:var(--bg-soft); border-left:4px solid var(--gold);
+    padding:10px 14px; border-radius:8px; font-size:13.5px; color:var(--text-soft);
+    margin-bottom:16px;
+  }
+
+  /* Question cards */
+  .q-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:18px 18px 16px; margin-bottom:16px;
+  }
+  .q-index{
+    display:inline-block; font-size:12px; font-weight:700; color:#fff;
+    background:var(--primary); padding:3px 10px; border-radius:20px; margin-bottom:10px;
+  }
+  .q-prompt{ font-size:17px; font-weight:600; margin-bottom:14px; line-height:1.6; }
+  .q-prompt .zh{ font-size:19px; }
+
+  .options{ display:flex; flex-direction:column; gap:9px; }
+  .opt-btn{
+    text-align:left; padding:12px 14px; border-radius:12px; border:1.6px solid #E8D3CD;
+    background:#fff; font-size:15.5px; cursor:pointer; display:flex; gap:10px; align-items:center;
+    font-family:'Be Vietnam Pro', sans-serif; color:var(--text);
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .opt-btn:hover{ border-color:var(--primary); }
+  .opt-letter{
+    width:26px; height:26px; min-width:26px; border-radius:50%; background:var(--bg-soft);
+    color:var(--primary-dark); font-weight:700; font-size:13px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .opt-btn.correct{ background:var(--correct-bg); border-color:var(--correct); }
+  .opt-btn.correct .opt-letter{ background:var(--correct); color:#fff; }
+  .opt-btn.wrong{ background:var(--wrong-bg); border-color:var(--wrong); }
+  .opt-btn.wrong .opt-letter{ background:var(--wrong); color:#fff; }
+  .opt-btn[disabled]{ cursor:default; }
+
+  .feedback{
+    margin-top:12px; padding:10px 14px; border-radius:10px; font-size:14px; line-height:1.5; display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:var(--correct-bg); color:var(--correct); }
+  .feedback.no{ background:var(--wrong-bg); color:var(--wrong); }
+
+  /* Order/drag question */
+  .order-bank{ display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; min-height:44px; }
+  .order-slot-row{
+    display:flex; flex-wrap:wrap; gap:8px; padding:12px; min-height:52px;
+    background:var(--bg-soft); border-radius:12px; border:1.6px dashed var(--gold); margin-bottom:10px;
+  }
+  .word-chip{
+    padding:9px 14px; border-radius:10px; background:#fff; border:1.6px solid var(--gold);
+    font-size:16px; cursor:pointer; font-family:'Noto Sans SC', sans-serif; color:var(--text);
+    user-select:none;
+  }
+  .word-chip.placed{ background:var(--primary); color:#fff; border-color:var(--primary); }
+  .order-actions{ display:flex; gap:10px; margin-top:4px; }
+  .btn-secondary{
+    padding:8px 14px; border-radius:10px; border:1.5px solid var(--primary); background:#fff;
+    color:var(--primary); font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+  .btn-primary{
+    padding:10px 18px; border-radius:10px; border:none; background:var(--primary);
+    color:#fff; font-weight:700; font-size:14.5px; cursor:pointer;
+  }
+  .btn-primary:disabled{ opacity:0.5; cursor:default; }
+
+  /* Test mode */
+  #testIntro{ text-align:center; padding:30px 10px; }
+  #testIntro p{ color:var(--text-soft); font-size:15px; margin-bottom:18px; }
+  .q-num-badge{ background:var(--bg-soft); color:var(--primary-dark); }
+
+  #submitTestBtn{ width:100%; margin:6px 0 20px; padding:14px; font-size:16px; }
+
+  .result-card{
+    background:var(--card); border-radius:var(--radius); box-shadow:var(--shadow);
+    padding:22px; text-align:center; margin-bottom:18px;
+  }
+  .result-score{ font-family:'Quicksand', sans-serif; font-size:42px; font-weight:700; color:var(--primary); }
+  .result-sub{ color:var(--text-soft); font-size:14px; margin-top:4px; }
+
+  .explain-card{ border-left:4px solid var(--wrong); }
+  .explain-card.right-answer{ border-left:4px solid var(--correct); }
+  .explain-text{ font-size:13.5px; color:var(--text-soft); margin-top:8px; line-height:1.6; }
+
+  @media (max-width:480px){
+    .brand-text h1{ font-size:17px; }
+    .q-prompt{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand-badge zh">友</div>
+    <div class="brand-text">
+      <h1 id="topicTitle">结果补语 — Bổ ngữ kết quả (到 / 见 / 完)</h1>
+      <p>Ôn luyện ngữ pháp tiếng Trung · Ms Nhung</p>
+    </div>
+  </header>
+
+  <nav class="mode-tabs">
+    <button class="tab-btn active" data-mode="practice" onclick="switchMode('practice')">Luyện tập</button>
+    <button class="tab-btn" data-mode="test" onclick="switchMode('test')">Kiểm tra</button>
+  </nav>
+
+  <main>
+    <!-- PRACTICE MODE -->
+    <section id="practiceMode">
+      <div class="hint-box">Chạm chọn các từ theo đúng thứ tự để tạo thành câu đúng ngữ pháp. Bấm "Kiểm tra" để xem kết quả và giải thích ngay.</div>
+      <div id="practiceQuestions"></div>
+    </section>
+
+    <!-- TEST MODE -->
+    <section id="testMode" hidden>
+      <div id="testIntro">
+        <p>Bài kiểm tra gồm 15 câu sắp xếp câu. Làm hết rồi bấm "Nộp bài" để xem điểm và giải thích cho những câu làm sai.</p>
+        <button class="btn-primary" onclick="startTest()">Bắt đầu làm bài</button>
+      </div>
+      <div id="testQuestions" hidden></div>
+      <button class="btn-primary" id="submitTestBtn" hidden onclick="submitTest()">Nộp bài</button>
+      <div id="testResult" hidden></div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ============ DỮ LIỆU CÂU HỎI — 结果补语 (到/见/完) ============
+   Chủ điểm thuộc nhóm bổ ngữ → toàn bộ 15 câu dùng type:'order'.
+   Câu 11 có 2 thứ tự được chấp nhận (dùng field `answers`), các câu còn lại
+   chỉ có 1 đáp án đúng (field `answer`) theo đúng nội dung Ms Nhung đã duyệt. */
+const QUESTIONS = [
+  // ---- Mức 1 ----
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','买到','书','了'], answer:['我','买到','书','了'],
+   explain:'买到 = mua được (到 chỉ hành động đã đạt được mục đích): 我买到书了 = Tôi mua được sách rồi.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你','看见','我','吗'], answer:['你','看见','我','吗'],
+   explain:'看见 = nhìn thấy. 见 chỉ dùng với động từ chỉ giác quan (看/听/闻/梦): 你看见我吗？= Bạn có nhìn thấy tôi không?'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','没','喝完','咖啡'], answer:['我','没','喝完','咖啡'],
+   explain:'完 = làm xong/hết. Phủ định của bổ ngữ kết quả luôn dùng 没, không dùng 不: 我没喝完咖啡 = Tôi chưa uống xong cà phê.'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你','买到','电影票','了','吗'], answer:['你','买到','电影票','了','吗'],
+   explain:'V+到+了+吗？= hỏi đã đạt được kết quả chưa: 你买到电影票了吗？= Bạn mua được vé xem phim chưa?'},
+  {level:1, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','看见','你','了'], answer:['我','看见','你','了'],
+   explain:'看见 + 了 = đã nhìn thấy: 我看见你了 = Tôi nhìn thấy bạn rồi.'},
+
+  // ---- Mức 2 ----
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['老师','看见','我','了'], answer:['老师','看见','我','了'],
+   explain:'Đổi chủ ngữ thành 老师, cấu trúc giữ nguyên: 老师看见我了 = Giáo viên nhìn thấy tôi rồi.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['朋友','没','写完','作业'], answer:['朋友','没','写完','作业'],
+   explain:'写完 = viết xong. 没写完 = chưa viết xong: 朋友没写完作业 = Bạn (tôi) chưa viết xong bài tập.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['你','做完','作业','了','没有'], answer:['你','做完','作业','了','没有'],
+   explain:'V+完+O+了没有？= một cách khác để hỏi đã hoàn tất chưa: 你做完作业了没有？= Bạn làm xong bài tập chưa?'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','买到','新手机','了'], answer:['我','买到','新手机','了'],
+   explain:'买到 dùng được với nhiều tân ngữ khác nhau: 我买到新手机了 = Tôi mua được điện thoại mới rồi.'},
+  {level:2, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','没','看见','老师'], answer:['他','没','看见','老师'],
+   explain:'没看见 = không/chưa nhìn thấy: 他没看见老师 = Anh ấy không nhìn thấy giáo viên.'},
+
+  // ---- Mức 3 ----
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','都','看完','了','这些书'],
+   answers:[['我','都','看完','了','这些书'],['这些书','我','都','看完','了']],
+   explain:'都 (đều/tất cả) nhấn mạnh đã 看完 toàn bộ số sách; tân ngữ 这些书 có thể đứng cuối câu hoặc đảo lên đầu làm chủ đề: 我都看完了这些书。/ 这些书我都看完了。'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我','已经','买到','你说的书','了'], answer:['我','已经','买到','你说的书','了'],
+   explain:'已经 (đã) + 买到 + 了 nhấn mạnh kết quả đã đạt được: 我已经买到你说的书了 = Tôi đã mua được cuốn sách bạn nói rồi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我朋友','也','听见','你的声音','了'], answer:['我朋友','也','听见','你的声音','了'],
+   explain:'听见 = nghe thấy (cùng nhóm giác quan với 看见). 也 (cũng) đứng trước động từ: 我朋友也听见你的声音了 = Bạn tôi cũng nghe thấy giọng nói của bạn rồi.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['他','太忙了，','没','写完','作业'], answer:['他','太忙了，','没','写完','作业'],
+   explain:'太...了 (quá...) nêu lý do, kết hợp với 没写完: 他太忙了，没写完作业 = Anh ấy quá bận nên chưa viết xong bài tập.'},
+  {level:3, type:'order', prompt:'Sắp xếp các từ sau thành câu đúng ngữ pháp:',
+   tokens:['我们','都','喝完','咖啡','了'], answer:['我们','都','喝完','咖啡','了'],
+   explain:'都 + 喝完 + 了 = tất cả đều đã uống xong: 我们都喝完咖啡了 = Chúng tôi đều đã uống xong cà phê.'},
+];
+
+/* Chuẩn hoá & kiểm tra đáp án cho câu dạng order — hỗ trợ NHIỀU đáp án đúng. */
+function getAcceptedAnswers(q){ return q.answers || [q.answer]; }
+function isOrderCorrect(placed, q){
+  return getAcceptedAnswers(q).some(a => JSON.stringify(placed) === JSON.stringify(a));
+}
+function formatAcceptedAnswers(q){
+  return getAcceptedAnswers(q).map(a => a.join('')).join('  /  ');
+}
+
+let testOrder = [...QUESTIONS];
+let testAnswers = {};
+
+function switchMode(mode){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.mode===mode));
+  document.getElementById('practiceMode').hidden = mode!=='practice';
+  document.getElementById('testMode').hidden = mode!=='test';
+}
+
+function renderPractice(){
+  const container = document.getElementById('practiceQuestions');
+  container.innerHTML = '';
+  const qs = QUESTIONS;
+  qs.forEach((q, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.innerHTML = `<span class="q-index">Câu ${idx+1}</span><div class="q-prompt zh">${q.prompt}</div>`;
+    if(q.type==='mcq'){
+      const optWrap = document.createElement('div');
+      optWrap.className = 'options';
+      const letters = ['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn = document.createElement('button');
+        btn.className='opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="zh">${opt}</span>`;
+        btn.onclick = ()=>handlePracticeMcq(card, q, i, btn, optWrap);
+        optWrap.appendChild(btn);
+      });
+      card.appendChild(optWrap);
+      const fb = document.createElement('div');
+      fb.className='feedback';
+      card.appendChild(fb);
+    } else if(q.type==='order'){
+      card.appendChild(buildOrderWidget(q, 'practice'));
+    }
+    container.appendChild(card);
+  });
+}
+
+function handlePracticeMcq(card, q, i, btn, optWrap){
+  if(optWrap.dataset.answered) return;
+  optWrap.dataset.answered = '1';
+  [...optWrap.children].forEach((b,j)=>{
+    b.disabled = true;
+    if(j===q.answer) b.classList.add('correct');
+    else if(j===i) b.classList.add('wrong');
+  });
+  const fb = card.querySelector('.feedback');
+  fb.classList.add('show', i===q.answer ? 'ok':'no');
+  fb.textContent = (i===q.answer ? '✓ Chính xác! ' : '✗ Chưa đúng. ') + q.explain;
+}
+
+function buildOrderWidget(q, mode){
+  const wrap = document.createElement('div');
+  const slotRow = document.createElement('div');
+  slotRow.className = 'order-slot-row';
+  const bank = document.createElement('div');
+  bank.className = 'order-bank';
+  const shuffled = [...q.tokens].sort(()=>Math.random()-0.5);
+  const placed = [];
+
+  function renderBank(){
+    bank.innerHTML='';
+    const remaining = [...shuffled];
+    placed.forEach(tok=>{ const idx=remaining.indexOf(tok); if(idx>-1) remaining.splice(idx,1); });
+    remaining.forEach(tok=>{
+      const chip = document.createElement('button');
+      chip.className='word-chip zh';
+      chip.textContent = tok;
+      chip.onclick = ()=>{ placed.push(tok); renderBank(); renderSlots(); };
+      bank.appendChild(chip);
+    });
+  }
+  function renderSlots(){
+    slotRow.innerHTML='';
+    if(placed.length===0){
+      slotRow.innerHTML = '<span style="color:#B08A82;font-size:13.5px;">Chạm vào các từ bên dưới theo đúng thứ tự →</span>';
+    }
+    placed.forEach((tok,i)=>{
+      const chip = document.createElement('button');
+      chip.className='word-chip placed zh';
+      chip.textContent = tok;
+      chip.onclick = ()=>{ placed.splice(i,1); renderBank(); renderSlots(); };
+      slotRow.appendChild(chip);
+    });
+  }
+  renderSlots(); renderBank();
+
+  const actions = document.createElement('div');
+  actions.className='order-actions';
+  const resetBtn = document.createElement('button');
+  resetBtn.className='btn-secondary'; resetBtn.textContent='Làm lại';
+  resetBtn.onclick=()=>{ placed.length=0; renderBank(); renderSlots(); const fb=wrap.querySelector('.feedback'); if(fb){fb.classList.remove('show','ok','no');} };
+  actions.appendChild(resetBtn);
+
+  if(mode==='practice'){
+    const checkBtn = document.createElement('button');
+    checkBtn.className='btn-primary'; checkBtn.textContent='Kiểm tra';
+    checkBtn.onclick=()=>{
+      const fb = wrap.querySelector('.feedback');
+      const correct = isOrderCorrect(placed, q);
+      fb.classList.add('show', correct?'ok':'no');
+      fb.textContent = (correct? '✓ Chính xác! ' : '✗ Chưa đúng, thứ tự đúng là: '+formatAcceptedAnswers(q)+'. ') + q.explain;
+    };
+    actions.appendChild(checkBtn);
+  }
+
+  wrap.appendChild(slotRow);
+  wrap.appendChild(bank);
+  wrap.appendChild(actions);
+  const fb = document.createElement('div');
+  fb.className='feedback';
+  wrap.appendChild(fb);
+
+  wrap._getPlaced = ()=>placed;
+  return wrap;
+}
+
+/* ---------- TEST MODE ---------- */
+function startTest(){
+  document.getElementById('testIntro').hidden = true;
+  const container = document.getElementById('testQuestions');
+  container.hidden = false;
+  container.innerHTML = '';
+  testAnswers = {};
+  testOrder.forEach((q, idx)=>{
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.dataset.qid = idx;
+    card.innerHTML = `<span class="q-index q-num-badge">Câu ${idx+1}</span><div class="q-prompt zh">${q.prompt}</div>`;
+    if(q.type==='mcq'){
+      const optWrap = document.createElement('div');
+      optWrap.className='options';
+      const letters=['A','B','C','D'];
+      q.options.forEach((opt,i)=>{
+        const btn=document.createElement('button');
+        btn.className='opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[i]}</span><span class="zh">${opt}</span>`;
+        btn.onclick=()=>{
+          [...optWrap.children].forEach(b=>b.classList.remove('selected-test'));
+          btn.style.borderColor='var(--primary)';
+          [...optWrap.children].forEach(b=>{ if(b!==btn) b.style.borderColor=''; });
+          testAnswers[idx] = i;
+        };
+        optWrap.appendChild(btn);
+      });
+      card.appendChild(optWrap);
+    } else if(q.type==='order'){
+      const widget = buildOrderWidget(q, 'test');
+      card.appendChild(widget);
+      testAnswers[idx] = ()=>widget._getPlaced();
+    }
+    container.appendChild(card);
+  });
+  document.getElementById('submitTestBtn').hidden = false;
+}
+
+function submitTest(){
+  let correctCount = 0;
+  const resultDetails = [];
+  testOrder.forEach((q, idx)=>{
+    let userAns = testAnswers[idx];
+    let isCorrect = false;
+    let userText = '(chưa trả lời)';
+    if(q.type==='mcq'){
+      isCorrect = userAns === q.answer;
+      userText = userAns!==undefined ? q.options[userAns] : '(chưa trả lời)';
+    } else if(q.type==='order'){
+      const placed = typeof userAns==='function' ? userAns() : [];
+      isCorrect = isOrderCorrect(placed, q);
+      userText = placed.length? placed.join('') : '(chưa trả lời)';
+    }
+    if(isCorrect) correctCount++;
+    resultDetails.push({q, isCorrect, userText});
+  });
+
+  document.getElementById('testQuestions').hidden = true;
+  document.getElementById('submitTestBtn').hidden = true;
+  const resultBox = document.getElementById('testResult');
+  resultBox.hidden = false;
+  resultBox.innerHTML = '';
+
+  const summary = document.createElement('div');
+  summary.className='result-card';
+  summary.innerHTML = `<div class="result-score">${correctCount}/${testOrder.length}</div>
+    <div class="result-sub">Số câu trả lời đúng</div>`;
+  resultBox.appendChild(summary);
+
+  resultDetails.forEach((r, idx)=>{
+    if(r.isCorrect) return; // chỉ hiện giải thích cho câu sai
+    const card = document.createElement('div');
+    card.className='q-card explain-card';
+    card.innerHTML = `<span class="q-index">Câu ${idx+1} — chưa đúng</span>
+      <div class="q-prompt zh">${r.q.prompt}</div>
+      <div class="explain-text">Bạn trả lời: <span class="zh">${r.userText}</span><br>
+      Đáp án đúng: <span class="zh">${formatAcceptedAnswers(r.q)}</span><br>
+      ${r.q.explain}</div>`;
+    resultBox.appendChild(card);
+  });
+
+  const retryBtn = document.createElement('button');
+  retryBtn.className='btn-primary';
+  retryBtn.style.width='100%';
+  retryBtn.textContent='Làm lại bài kiểm tra';
+  retryBtn.onclick = ()=>{
+    document.getElementById('testIntro').hidden=false;
+    document.getElementById('testQuestions').hidden=true;
+    resultBox.hidden = true;
+  };
+  resultBox.appendChild(retryBtn);
+}
+
+renderPractice();
+</script>
+</body>
+</html>
